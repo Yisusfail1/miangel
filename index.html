@@ -192,13 +192,27 @@
         }
 
         @media (max-width: 768px) {
-            #letter {
+         #letter {
                 left: 50%;
-                top: 64%;
-                width: 88vw;
-                transform: translate(-50%, -50%);
+                top: auto;
+                bottom: 24px;
+                width: 90vw;
+                max-height: 36vh;
+                overflow-y: auto;
+                transform: translateX(-50%);
                 text-align: center;
-            }
+                padding: 14px 16px;
+                border-radius: 16px;
+                background: rgba(246, 239, 233, 0.92);
+                backdrop-filter: blur(4px);
+         }
+         #typewriter {
+                font-size: clamp(1rem, 4.2vw, 1.25rem);
+                line-height: 1.5;
+                min-height: auto;
+      }
+}
+
         }
     </style>
 </head>
@@ -280,7 +294,9 @@
             return { x: x * scale, y: y * scale };
         }
         function buildHeartCrown() {
-            const scale = Math.min(width, height) * 0.0185;
+            const factor = width <= 768 ? 0.012 : 0.0185;
+            const scale = Math.min(width, height) * factor;
+
             hearts = [];
 
             // 1. Capa base de volumen (corazones grandes y suaves para que no se vea hueco)
@@ -406,7 +422,7 @@
 
             ctx.clearRect(0, 0, width, height);
 
-            const baseY = height * 0.78;
+            const baseY = width <= 768 ? height * 0.50 : height * 0.78;
             const centerX = width * 0.5;
             const targetShift = width > 768 ? width * 0.19 : 0;
 
