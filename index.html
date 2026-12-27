@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Me amas?</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;600&display=swap"
+        rel="stylesheet" />
+
+    <style>
+        :root {
+            --bg: #f6efe9;
+            --ink: #3a2724;
+            --muted: #7c625d;
+            --accent: #e05a72;
+            --accent-soft: #f5a6b6;
+            --card: #fffaf6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+        }
+
+
+        #intro {
+            position: fixed;
+            inset: 0;
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            background: var(--bg);
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+
+        #intro.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        #start-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            padding: 26px 38px;
+            border: 1.5px solid rgba(224, 90, 114, 0.35);
+            border-radius: 24px;
+            background: var(--card);
+            color: var(--ink);
+            cursor: pointer;
+            box-shadow: 0 14px 35px rgba(58, 39, 36, 0.08);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        #start-btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 18px 42px rgba(224, 90, 114, 0.18);
+        }
+
+        #start-btn .heart-icon {
+            font-size: 42px;
+            line-height: 1;
+            animation: pulse 1.6s infinite ease-in-out;
+        }
+
+        #start-btn .label {
+            font-size: 1.15rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.14);
+            }
+        }
+
+        #stage {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        #letter {
+            position: fixed;
+            top: 50%;
+            left: 6%;
+            width: min(44vw, 520px);
+            transform: translateY(-50%);
+            opacity: 0;
+            transition: opacity 0.9s ease;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        #letter.visible {
+            opacity: 1;
+        }
+
+        #typewriter {
+            font-family: "Cormorant Garamond", Georgia, serif;
+            font-style: italic;
+            font-weight: 500;
+            font-size: clamp(1.3rem, 2.2vw, 1.85rem);
+            line-height: 1.65;
+            letter-spacing: 0.01em;
+            white-space: pre-line;
+            min-height: 180px;
+        }
+
+
+        #counter-box {
+            margin-top: 26px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(58, 39, 36, 0.14);
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        #counter-box.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        #counter-label {
+            font-size: 0.92rem;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        #counter {
+            font-size: clamp(1rem, 1.6vw, 1.25rem);
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        #controls {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 30;
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            border: 1px solid rgba(58, 39, 36, 0.14);
+            background: rgba(255, 250, 246, 0.88);
+            color: var(--ink);
+            border-radius: 999px;
+            padding: 8px 13px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            backdrop-filter: blur(6px);
+        }
+
+        .icon-btn:hover {
+            background: #fff;
+        }
+
+        @media (max-width: 768px) {
+            #letter {
+                left: 50%;
+                top: 64%;
+                width: 88vw;
+                transform: translate(-50%, -50%);
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="intro">
+        <button id="start-btn" type="button">
+            <span class="heart-icon">♥</span>
+            <span class="label">Para mi angel</span>
+        </button>
+    </div>
+
+    <div id="controls">
+        <button class="icon-btn" id="replay-btn" type="button">Repetir</button>
+    </div>
+
+    <div id="stage">
+        <canvas id="scene"></canvas>
+    </div>
+
+    <aside id="letter">
+        <div id="typewriter"></div>
+        <div id="counter-box">
+            <div id="counter-label">Juntos desde</div>
+            <div id="counter"></div>
+        </div>
+    </aside>
+
+    <script>
+        const START_DATE = new Date("2026-11-24T00:00:00");
+        let LINES = [
+            "Para mi angel,",
+            "Cada día contigo hace que todo tenga más sentido.",
+            "Gracias por estar siempre, por reírnos de cualquier cosa",
+            "Espero en unos años mirar este contador",
+            "y sirva para recordar todo lo vivido",
+            "Te adoro demasiado mi corazoncito"
+        ];
+
+        const canvas = document.getElementById("scene");
+        const ctx = canvas.getContext("2d");
+        const intro = document.getElementById("intro");
+        const startBtn = document.getElementById("start-btn");
+        const replayBtn = document.getElementById("replay-btn");
+        const letterEl = document.getElementById("letter");
+        const typewriterEl = document.getElementById("typewriter");
+        const counterBoxEl = document.getElementById("counter-box");
+        const counterEl = document.getElementById("counter");
+
+        let width = 0;
+        let height = 0;
+        let animId = null;
+        let startTime = 0;
+        let shiftProgress = 0;
+        let hearts = [];
+        let petals = [];
+        let typingStarted = false;
+
+        const palette = ["#e05a72", "#eb7389", "#f296a8", "#d94663", "#f7b5c2"];
+
+        function resize() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            buildHeartCrown();
+        }
+
+        function heartPoint(t, scale) {
+            const x = 16 * Math.pow(Math.sin(t), 3);
+            const y = -(
+                13 * Math.cos(t) -
+                5 * Math.cos(2 * t) -
+                2 * Math.cos(3 * t) -
+                Math.cos(4 * t)
+            );
+            return { x: x * scale, y: y * scale };
+        }
+        function buildHeartCrown() {
+            const scale = Math.min(width, height) * 0.0185;
+            hearts = [];
+
+            // 1. Capa base de volumen (corazones grandes y suaves para que no se vea hueco)
+            const baseCount = 320;
+            for (let i = 0; i < baseCount; i++) {
+                const t = Math.random() * Math.PI * 2;
+                const r = Math.pow(Math.random(), 0.45);
+                const pt = heartPoint(t, scale * r);
+                hearts.push({
+                    ox: pt.x,
+                    oy: pt.y - scale * 19,
+                    size: 13 + Math.random() * 11,
+                    color: palette[Math.floor(Math.random() * palette.length)],
+                    phase: Math.random() * Math.PI * 2,
+                    delay: Math.random() * 0.45,
+                    alphaBoost: 0.55
+                });
+            }
+
+            // 2. Borde definido del corazón (contorno frondoso)
+            const rimCount = 520;
+            for (let i = 0; i < rimCount; i++) {
+                const t = (i / rimCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.08;
+                const r = 0.86 + Math.random() * 0.18;
+                const pt = heartPoint(t, scale * r);
+                hearts.push({
+                    ox: pt.x + (Math.random() - 0.5) * 6,
+                    oy: pt.y - scale * 19 + (Math.random() - 0.5) * 6,
+                    size: 8 + Math.random() * 9,
+                    color: palette[Math.floor(Math.random() * palette.length)],
+                    phase: Math.random() * Math.PI * 2,
+                    delay: 0.15 + Math.random() * 0.5,
+                    alphaBoost: 0.95
+                });
+            }
+
+            // 3. Relleno denso interior (evita calvos en el medio)
+            const fillCount = 760;
+            for (let i = 0; i < fillCount; i++) {
+                const t = Math.random() * Math.PI * 2;
+                const r = Math.pow(Math.random(), 0.32) * 0.92;
+                const pt = heartPoint(t, scale * r);
+                hearts.push({
+                    ox: pt.x,
+                    oy: pt.y - scale * 19,
+                    size: 7 + Math.random() * 10,
+                    color: palette[Math.floor(Math.random() * palette.length)],
+                    phase: Math.random() * Math.PI * 2,
+                    delay: 0.05 + Math.random() * 0.6,
+                    alphaBoost: 0.85
+                });
+            }
+        }
+
+
+        function drawHeart(x, y, size, color, alpha = 1, rot = 0) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(rot);
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            const s = size * 0.55;
+            ctx.moveTo(0, s * 0.6);
+            ctx.bezierCurveTo(-s * 1.4, -s * 0.5, -s * 1.2, -s * 1.8, 0, -s * 0.7);
+            ctx.bezierCurveTo(s * 1.2, -s * 1.8, s * 1.4, -s * 0.5, 0, s * 0.6);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function spawnPetal(treeX, baseY) {
+            const scale = Math.min(width, height) * 0.0155;
+            petals.push({
+                x: treeX + (Math.random() - 0.5) * scale * 22,
+                y: baseY - scale * (8 + Math.random() * 14),
+                vx: 0.8 + Math.random() * 1.5,
+                vy: 0.6 + Math.random() * 1.1,
+                size: 5 + Math.random() * 6,
+                rot: Math.random() * Math.PI * 2,
+                vRot: (Math.random() - 0.5) * 0.06,
+                color: palette[Math.floor(Math.random() * palette.length)],
+                alpha: 0.85
+            });
+        }
+
+        function startTypewriter() {
+            if (typingStarted) return;
+            typingStarted = true;
+            letterEl.classList.add("visible");
+            typewriterEl.textContent = "";
+            counterBoxEl.classList.remove("visible");
+
+            const fullText = LINES.join("\n");
+            let idx = 0;
+
+            function step() {
+                typewriterEl.textContent = fullText.slice(0, idx);
+                idx++;
+                if (idx <= fullText.length) {
+                    setTimeout(step, 34);
+                } else {
+                    counterBoxEl.classList.add("visible");
+                }
+            }
+            step();
+        }
+
+        function updateCounter() {
+            const now = new Date();
+            let diff = Math.max(0, now - START_DATE);
+            const days = Math.floor(diff / 86400000);
+            diff %= 86400000;
+            const hours = Math.floor(diff / 3600000);
+            diff %= 3600000;
+            const mins = Math.floor(diff / 60000);
+            const secs = Math.floor((diff % 60000) / 1000);
+            counterEl.textContent = `${days} días · ${hours}h · ${mins}m · ${secs}s`;
+        }
+
+        function render(now) {
+            if (!startTime) startTime = now;
+            const t = (now - startTime) / 1000;
+
+            ctx.clearRect(0, 0, width, height);
+
+            const baseY = height * 0.78;
+            const centerX = width * 0.5;
+            const targetShift = width > 768 ? width * 0.19 : 0;
+
+            if (t > 3.6) {
+                shiftProgress = Math.min(1, shiftProgress + 0.018);
+            }
+            const easedShift = 1 - Math.pow(1 - shiftProgress, 3);
+            const treeX = centerX + targetShift * easedShift;
+
+            // Línea base
+            ctx.strokeStyle = "rgba(58, 39, 36, 0.25)";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(width * 0.08, baseY);
+            ctx.lineTo(width * 0.92, baseY);
+            ctx.stroke();
+
+            // Semilla cayendo (0s - 0.9s)
+            if (t < 0.9) {
+                const drop = Math.min(1, t / 0.9);
+                const seedY = height * 0.15 + (baseY - height * 0.15) * (drop * drop);
+                drawHeart(treeX, seedY, 14, "#e05a72", 1);
+            }
+
+            // Tronco y ramas (0.9s - 2.3s)
+            const trunkP = Math.max(0, Math.min(1, (t - 0.9) / 1.4));
+            if (trunkP > 0) {
+                const trunkH = height * 0.27 * trunkP;
+                ctx.strokeStyle = "#5c3d36";
+                ctx.lineCap = "round";
+                ctx.lineWidth = Math.max(5, width * 0.012);
+                ctx.beginPath();
+                ctx.moveTo(treeX, baseY);
+                ctx.quadraticCurveTo(treeX - 8, baseY - trunkH * 0.5, treeX, baseY - trunkH);
+                ctx.stroke();
+
+                if (trunkP > 0.45) {
+                    const bP = (trunkP - 0.45) / 0.55;
+                    ctx.lineWidth = Math.max(3, width * 0.006);
+                    ctx.beginPath();
+                    ctx.moveTo(treeX, baseY - trunkH * 0.65);
+                    ctx.lineTo(treeX - trunkH * 0.35 * bP, baseY - trunkH * (0.65 + 0.32 * bP));
+                    ctx.moveTo(treeX, baseY - trunkH * 0.72);
+                    ctx.lineTo(treeX + trunkH * 0.36 * bP, baseY - trunkH * (0.72 + 0.3 * bP));
+                    ctx.stroke();
+                }
+            }
+
+            // Copa en forma de corazón (1.9s en adelante)
+            const crownP = Math.max(0, Math.min(1, (t - 1.9) / 1.8));
+            if (crownP > 0) {
+                for (const h of hearts) {
+                    const localP = Math.max(0, Math.min(1, (crownP - h.delay) / 0.35));
+                    if (localP <= 0) continue;
+                    const beat = 1 + Math.sin(t * 3.1 + h.phase) * 0.08;
+                    drawHeart(
+                        treeX + h.ox,
+                        baseY + h.oy,
+                        h.size * localP * beat,
+                        h.color,
+                        localP * (h.alphaBoost ?? 0.92),
+                        Math.sin(t * 1.4 + h.phase) * 0.12
+                    );
+
+                }
+
+                if (Math.random() < 0.38) {
+                    spawnPetal(treeX, baseY);
+                }
+            }
+
+            // Pétalos flotando al viento
+            for (let i = petals.length - 1; i >= 0; i--) {
+                const p = petals[i];
+                p.x += p.vx + Math.sin(t * 2 + i) * 0.35;
+                p.y += p.vy;
+                p.rot += p.vRot;
+                p.alpha -= 0.0035;
+                drawHeart(p.x, p.y, p.size, p.color, Math.max(0, p.alpha), p.rot);
+                if (p.alpha <= 0 || p.y > height + 30) {
+                    petals.splice(i, 1);
+                }
+            }
+
+            if (t > 4.2) {
+                startTypewriter();
+            }
+
+            updateCounter();
+            animId = requestAnimationFrame(render);
+        }
+
+        function playAnimation() {
+            cancelAnimationFrame(animId);
+            startTime = 0;
+            shiftProgress = 0;
+            petals = [];
+            typingStarted = false;
+            letterEl.classList.remove("visible");
+            counterBoxEl.classList.remove("visible");
+            typewriterEl.textContent = "";
+            intro.classList.add("hidden");
+            resize();
+            animId = requestAnimationFrame(render);
+        }
+
+        startBtn.addEventListener("click", playAnimation);
+        replayBtn.addEventListener("click", playAnimation);
+
+        window.addEventListener("resize", resize);
+        resize();
+        updateCounter();
+    </script>
+</body>
+
+</html>
